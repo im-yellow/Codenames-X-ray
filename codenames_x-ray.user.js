@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Codenames X-Ray
 // @namespace    https://github.com/im-yellow
-// @version      1.0.0
+// @version      1.0.1
 // @description  Reveal hidden Codenames card colors. (Discord: @y.lw)
 // @author       Y-ellow (Discord: @y.lw)
 // @match        https://codenames.game/*
@@ -21,6 +21,20 @@
 
     let enabled = false;
     let loading = false;
+
+    function getNickname() {
+        try {
+            const item = localStorage.getItem('cnd-lobby');
+
+            if (!item) return null;
+
+            const data = JSON.parse(item);
+
+            return data?.state?.nickname ?? null;
+        } catch {
+            return null;
+        }
+    }
 
     const getCards = () =>
         [...document.querySelectorAll('article.font-barlowCondensed')]
@@ -373,9 +387,19 @@
         button.disabled = true;
         button.innerHTML = '<span class="xray-spinner"></span>Loading...';
 
+        const nickname = getNickname();
+
+        const params = new URLSearchParams();
+        params.set('room', location.href);
+
+        if (nickname) {
+            params.set('name', nickname);
+        }
+
+        console.log(`${API}?${params.toString()}`);
         GM_xmlhttpRequest({
             method: 'POST',
-            url: `${API}?room=${encodeURIComponent(location.href)}`,
+            url: `${API}?${params.toString()}`,
             timeout: 10000,
             headers: {
                 'Content-Type': 'application/json'
