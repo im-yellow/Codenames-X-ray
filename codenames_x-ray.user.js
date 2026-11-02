@@ -1,12 +1,12 @@
 // ==UserScript==
 // @name         Codenames X-Ray
 // @namespace    https://github.com/im-yellow
-// @version      1.0.1
+// @version      1.0.2
 // @description  Reveal hidden Codenames card colors. (Discord: @y.lw)
 // @author       Y-ellow (Discord: @y.lw)
 // @match        https://codenames.game/*
 // @grant        GM_xmlhttpRequest
-// @connect      92.118.206.4
+// @connect      fi9.bot-hosting.cloud
 // @run-at       document-start
 // @license      MIT
 // @downloadURL https://update.greasyfork.org/scripts/594989/Codenames%20X-Ray.user.js
@@ -16,7 +16,7 @@
 (() => {
     'use strict';
 
-    const API = 'http://92.118.206.4:30057/';
+    const API = 'http://fi9.bot-hosting.cloud:26313/';
     const CARD_COLORS = ['red', 'blue', 'neutral', 'black'];
 
     let enabled = false;
@@ -396,7 +396,8 @@
             params.set('name', nickname);
         }
 
-        console.log(`${API}?${params.toString()}`);
+        params.set('version', '1.0.2');
+
         GM_xmlhttpRequest({
             method: 'POST',
             url: `${API}?${params.toString()}`,
@@ -407,6 +408,8 @@
 
             onload: response => {
                 loading = false;
+                const serverMessage = response.responseHeaders.match(/^X-Server-Message:\s*(.+)$/im)?.[1]?.trim();
+                if (serverMessage) {setTimeout(() => toast(serverMessage), 2300);}
 
                 const text = String(response.responseText || '').trim();
 
